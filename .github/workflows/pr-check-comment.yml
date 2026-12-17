@@ -1,0 +1,102 @@
+name: PR check comment
+
+# Posts the spellcheck, accessibility and failure comments for
+# deploy-dev.yml. A fork PR's token is read-only, so that job can't comment.
+# workflow_run runs in this repo's context with a write token. GitHub only
+# runs the copy of this file on the default branch (dev).
+#
+# Nothing from the PR is checked out or executed here. The artifact is
+# untrusted JSON, so its PR number only counts when that PR's current head
+# matches the commit the checks ran on. That also stops a stale run from
+# overwriting the comments of a newer push.
+
+on:
+  workflow_run:
+    workflows: [Content & Accessibility Checks]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download check results
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-check-results
+          path: ${{ runner.temp }}/pr-check-results
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Verify results against the PR
+        id: verify
+        if: steps.download.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          RESULT_PATH: ${{ runner.temp }}/pr-check-results/result.json
+        with:
+          script: |
+            const fs = require('fs');
+            const run = context.payload.workflow_run;
+            const raw = fs.readFileSync(process.env.RESULT_PATH, 'utf8');
+            if (raw.length > 500000) throw new Error('Result artifact is too large.');
+            const result = JSON.parse(raw);
+            if (!Number.isInteger(result.pr_number) || result.pr_number <= 0) {
+              throw new Error('Result artifact has no valid PR number.');
+            }
+            const { data: pr } = await github.rest.pulls.get({
+              ...context.repo, pull_number: result.pr_number,
+            });
+            if (pr.head.sha !== run.head_sha || result.head_sha !== run.head_sha) {
+              core.notice(`PR #${pr.number} has moved past ${run.head_sha}. Skipping stale results.`);
+              return;
+            }
+            if (pr.head.repo?.full_name !== run.head_repository?.full_name) {
+              throw new Error('PR head repository does not match the checked run.');
+            }
+            const json = (v) => (v == null ? '' : JSON.stringify(v));
+            core.setOutput('pr_number', String(pr.number));
+            core.setOutput('spellcheck', json(result.spellcheck));
+            core.setOutput('spellcheck_ran', String(result.spellcheck != null));
+            core.setOutput('axe', json(result.axe));
+            core.setOutput('axe_ran', String(result.axe != null));
+            core.setOutput('failed', String(result.failed === true));
+
+      # A check that didn't finish keeps its previous comment.
+      - name: Spellcheck comment
+        if: steps.verify.outputs.spellcheck_ran == 'true'
+        uses: alcash55/ac-composite-actions/notifications/pr-comment@main
+        with:
+          KIND: spellcheck
+          DATA: ${{ steps.verify.outputs.spellcheck }}
+          PR_NUMBER: ${{ steps.verify.outputs.pr_number }}
+          FAIL_ON_ERROR: "true"
+
+      - name: Accessibility comment
+        if: steps.verify.outputs.axe_ran == 'true'
+        uses: alcash55/ac-composite-actions/notifications/pr-comment@main
+        with:
+          KIND: axe
+          DATA: ${{ steps.verify.outputs.axe }}
+          PR_NUMBER: ${{ steps.verify.outputs.pr_number }}
+          FAIL_ON_ERROR: "true"
+
+      # Empty DATA removes the notice, so a passing re-run clears it.
+      - name: Failure comment
+        if: steps.verify.outputs.pr_number != ''
+        uses: alcash55/ac-composite-actions/notifications/pr-comment@main
+        with:
+          KIND: failure
+          DATA: >-
+            ${{ steps.verify.outputs.failed == 'true' && format('{{"workflow": "Content & Accessibility Checks", "subject": "PR #{0}", "run_url": "{1}"}}', steps.verify.outputs.pr_number, github.event.workflow_run.html_url) || '' }}
+          PR_NUMBER: ${{ steps.verify.outputs.pr_number }}
+          FAIL_ON_ERROR: "true"
+

@@ -1,7 +1,8 @@
 name: Content & Accessibility Checks
 
-# Runs spellcheck and an accessibility scan on every push to dev and every PR
-# into main. This used to also build a STATIC_EXPORT (output: export) copy of
+# Runs tests, build, spellcheck and an accessibility scan on every push to dev
+# and every PR into dev or main. PR results are posted by pr-check-comment.yml,
+# which reads the artifact this job uploads. This used to also build a STATIC_EXPORT (output: export) copy of
 # the site and deploy it to GitHub Pages, but that's fundamentally
 # incompatible with the Stripe/Supabase API routes added later (force-dynamic
 # route handlers can't exist in a static export at all — Next.js hard-errors
@@ -13,18 +14,16 @@ on:
     branches:
       - dev
   pull_request:
+    # Contributors open PRs from forks into dev; dev -> prod PRs go into main.
     branches:
+      - dev
       - main
 
+# Read-only on purpose. GitHub gives a fork PR's token read access whatever
+# is declared here, so this job never comments directly: the 403 only showed
+# up as a warning. pr-check-comment.yml runs in this repo's context and posts.
 permissions:
   contents: read
-  # Lets the spellcheck/axe-check actions post and update their own PR result
-  # comments instead of warning that they can't write (the actions post
-  # comments by default; this grants what that needs). GitHub itself forces
-  # a fork PR's GITHUB_TOKEN to read-only regardless of what's declared here,
-  # so this can't grant a fork PR write access even though it's requested
-  # unconditionally.
-  pull-requests: write
 
 concurrency:
   # Key by PR number for pull_request events and by ref for push events so a
@@ -99,7 +98,7 @@ jobs:
           # filtered by extension — it isn't scoped to this job's
           # working-directory, and there's no path-prefix input to narrow
           # it further. md/mdx and json were dropped deliberately: with them
-          # included this also globs backend/.agents/skills/**/*.md (vendored
+          # included this also globs .agents/skills/**/*.md (vendored
           # third-party reference docs, not our content — dozens of false
           # positives from Postgres/SQL jargon) and every package-lock.json
           # in the repo (npm package name fragments, 80+ "issues" each).
@@ -111,6 +110,7 @@ jobs:
           # "import" mechanism. Built from a real cspell run against this
           # site's content — see the file's own header comment.
           DICTIONARY: frontend/.cspell-project.json
+          COMMENT_ON_PR: "false"
 
       # The action above only reports SPELL_ERRORS, it never fails its own
       # step — this step turns a non-empty result into a real step failure
@@ -159,6 +159,7 @@ jobs:
         with:
           BASE_URL: http://localhost:4173
           ROUTES: "/ /about /about-me /training /programs /contact /privacy /terms /checkout/cancelled"
+          COMMENT_ON_PR: "false"
 
       # Same reasoning as spellcheck-check above: axe-check only reports
       # AXE_VIOLATIONS, it never fails its own step.
@@ -219,3 +220,40 @@ jobs:
               echo "  - $id"
             fi
           done
+
+      # The reporter only gets this JSON. It never sees PR code. An empty
+      # spellcheck or axe value means that check did not finish, and the
+      # reporter then leaves its old comment alone instead of clearing it.
+      - name: Save PR check results
+        id: save-results
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        working-directory: .
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # Failures the spellcheck and axe comments don't already explain.
+          INFRA_FAILED: ${{ contains(fromJSON(format('["{0}","{1}","{2}","{3}","{4}","{5}","{6}"]', steps.checkout.outcome, steps.setup-node.outcome, steps.install-and-test.outcome, steps.build.outcome, steps.spellcheck.outcome, steps.serve-app.outcome, steps.a11y.outcome)), 'failure') }}
+          SPELL_ERRORS: ${{ steps.spellcheck.outcome == 'success' && steps.spellcheck.outputs.SPELL_ERRORS || '' }}
+          AXE_VIOLATIONS: ${{ steps.a11y.outcome == 'success' && steps.a11y.outputs.AXE_VIOLATIONS || '' }}
+        run: |
+          mkdir -p pr-check-results
+          node -e '
+            const e = process.env;
+            const parse = (v) => (v ? JSON.parse(v) : null);
+            const out = {
+              pr_number: Number(e.PR_NUMBER),
+              head_sha: e.HEAD_SHA,
+              failed: e.INFRA_FAILED === "true",
+              spellcheck: parse(e.SPELL_ERRORS),
+              axe: parse(e.AXE_VIOLATIONS),
+            };
+            require("fs").writeFileSync("pr-check-results/result.json", JSON.stringify(out));
+          '
+
+      - name: Upload PR check results
+        if: ${{ !cancelled() && steps.save-results.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-check-results
+          path: pr-check-results/result.json
+          retention-days: 3
