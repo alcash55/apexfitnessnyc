@@ -26,22 +26,21 @@ type Mode = 'login' | 'forgot';
 type Status = 'idle' | 'submitting' | 'error' | 'success';
 
 /**
- * There is no signup form here — account creation is admin-invite-only (see
- * the approved auth plan). This component only ever signs an existing user
- * in, or kicks off Supabase's password-recovery email.
+ * Email/password sign-in and the "forgot password" request. Roles and client
+ * links come from the token hook, never from anything this form sends.
  *
- * Both actions call lib/supabase/browser.ts's Auth-only client directly, no
- * API route: Supabase Auth itself sets the session cookie via @supabase/ssr,
- * and middleware.ts is what actually persists/refreshes it on navigation.
+ * `next` arrives already checked by the login page. `linkError` explains why
+ * the callback sent someone back here, and opens the reset form so they can
+ * ask for a fresh link.
  */
-export default function LoginForm({ next }: { next: string }) {
+export default function LoginForm({ next, linkError }: { next: string; linkError?: string }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>(linkError ? 'forgot' : 'login');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [status, setStatus] = useState<Status>('idle');
-  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState<Status>(linkError ? 'error' : 'idle');
+  const [message, setMessage] = useState(linkError ?? '');
 
   async function handleLogin(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();

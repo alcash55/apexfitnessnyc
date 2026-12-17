@@ -34,7 +34,7 @@ def load_env(path):
     return env
 
 
-ENV = load_env(os.path.join(REPO_ROOT, "backend", ".env"))
+ENV = load_env(os.path.join(REPO_ROOT, "frontend", ".env"))
 SUPABASE_URL = ENV["SUPABASE_URL"]
 SERVICE_KEY = ENV["SUPABASE_SERVICE_ROLE_KEY"]
 

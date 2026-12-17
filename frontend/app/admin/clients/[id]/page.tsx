@@ -11,7 +11,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSessionClaims, isAdminClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import { formatDollars } from '@/lib/plans';
 import InviteForm from './invite-form';
 import RevokeButton from './revoke-button';
@@ -74,7 +74,7 @@ function fmtDate(value: string): string {
 /**
  * Admin client detail — the most sensitive admin page (health metrics,
  * payments, address, offering/nutrition history for one named client).
- * middleware.ts hides /admin/* by rule, but this page also re-verifies
+ * proxy.ts hides /admin/* by rule, but this page also re-verifies
  * admin status against the database (verifyIsAdmin) before reading or
  * rendering any of it, so a revoked admin's still-valid JWT can't see this
  * data before the token expires.

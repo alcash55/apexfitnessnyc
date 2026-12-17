@@ -1,21 +1,15 @@
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
-const isStaticExport = process.env.STATIC_EXPORT === 'true';
-const isWindowsMount = process.platform === 'linux' && /^\/mnt\/[a-z]\//.test(process.cwd());
-
+// Turbopack is the default bundler in Next 16 for both `next dev` and
+// `next build`. Tailwind runs through postcss.config.mjs, which Turbopack
+// picks up on its own, so no `turbopack` block is needed here.
 const nextConfig: NextConfig = {
-  // WSL Windows mounts can miss filesystem events. Poll for source changes.
-  ...(isWindowsMount && { watchOptions: { pollIntervalMs: 1000 } }),
+  // Playwright runs its own dev server next to a normal one, so it gets a
+  // separate build directory and tsconfig to keep the two from clashing.
   ...(process.env.PLAYWRIGHT_TEST === 'true' && {
     distDir: '.next-playwright',
     devIndicators: false,
-  }),
-  ...(isStaticExport && {
-    output: 'export',
-    basePath: '/apexfitnessnyc',
-    assetPrefix: '/apexfitnessnyc/',
-    trailingSlash: true,
   }),
 };
 

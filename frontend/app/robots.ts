@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-// Only /robots.txt is static so it can be included in STATIC_EXPORT builds.
-// This setting does not affect page titles, descriptions, or route metadata.
+// Rendered once at build time so crawlers get a cached file.
 export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {

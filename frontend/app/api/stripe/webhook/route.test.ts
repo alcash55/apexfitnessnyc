@@ -30,7 +30,7 @@ const fromMock = vi.fn((table: string) => {
   throw new Error(`Unexpected table in test: ${table}`);
 });
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/supabase/admin', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 

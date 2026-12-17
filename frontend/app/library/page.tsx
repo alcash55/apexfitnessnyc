@@ -24,7 +24,7 @@ const LOCKED_MESSAGES: Record<Exclude<LibraryAccess, 'allowed'>, string> = {
 
 /**
  * Members-only exercise library. Hidden: not in the nav or sitemap, noindex,
- * and disallowed in robots.txt. middleware.ts requires a signed-in session;
+ * and disallowed in robots.txt. proxy.ts requires a signed-in session;
  * lib/libraryAccess.ts then requires a current program enrollment.
  */
 export default async function LibraryPage() {

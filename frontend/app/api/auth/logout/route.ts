@@ -4,15 +4,25 @@ import { createClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 /**
- * Logout goes through a server route rather than the browser client's own
- * signOut(), because only server-side code (via lib/supabase/server.ts,
- * which writes through next/headers cookies()) can clear the httpOnly
- * session cookie in a way that's guaranteed to be in sync with how
- * middleware.ts reads/refreshes it. A client-side signOut() call risks the
- * cookie and the client's local state disagreeing.
+ * Ends this browser's session and returns home.
+ *
+ * Local scope revokes only this device's refresh token, so signing out on a
+ * gym tablet leaves a client's phone signed in. Supabase treats an already
+ * expired session as signed out and clears the cookies. Other failures, such
+ * as Auth being unreachable, keep the session: the redirect then lands on a
+ * page that still shows the Logout button, which is the truth.
+ *
+ * The 303 makes the browser follow with GET instead of re-sending the POST.
  */
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  return NextResponse.redirect(new URL('/', request.url));
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+
+  if (error) {
+    console.error('[auth/logout] signOut failed:', error.message);
+  }
+
+  const response = NextResponse.redirect(new URL('/', request.url), 303);
+  response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate, max-age=0');
+  return response;
 }

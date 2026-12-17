@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';
 // Never cache an admin data endpoint.
@@ -24,7 +24,7 @@ function isValidDateString(value: string): boolean {
  * client billing. Service-role only, no RLS, so both handlers gate on
  * verifyIsAdmin() as the very first thing, before any DB access.
  *
- * The 404 (rather than 401/403) matches middleware.ts's "hidden by rule"
+ * The 404 (rather than 401/403) matches proxy.ts's "hidden by rule"
  * posture for /admin/* — an unauthenticated or non-admin caller cannot
  * distinguish this from a route that was never built.
  */

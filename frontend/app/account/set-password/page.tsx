@@ -9,10 +9,10 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Landing page after an invite/recovery email link. By the time this
- * renders, app/auth/callback/route.ts has already exchanged the email
- * link's code for a valid session, so this reuses the same password form as
- * app/account/password/page.tsx.
+ * Where invite and reset links land after /auth/callback has verified them and
+ * signed the user in. proxy.ts sends anyone without a session to Login, so an
+ * expired or reused link never reaches this form. Setting a password changes
+ * only the password: client links and admin access come from the database.
  */
 export default function SetPasswordPage() {
   return (

@@ -9,7 +9,7 @@ means triceps work under triceps and a hinge under spine.
 Rules run in order; the first match wins. Global rules (mobility, cardio,
 carry, power) apply to every exercise; the rest are per muscle domain.
 The pattern names must match the rows seeded in
-backend/supabase/migrations/20261001000000_add_exercise_movement_patterns.sql.
+supabase/migrations/20261001000000_add_exercise_movement_patterns.sql.
 """
 import re
 

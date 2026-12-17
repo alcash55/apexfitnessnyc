@@ -41,6 +41,12 @@
     "couldn",
     "hadn",
 
-    "unstub"
+    "unstub",
+
+    "PKCE",
+    "reauthentication",
+    "Signups",
+    "Turbopack",
+    "turbopack"
   ]
 }

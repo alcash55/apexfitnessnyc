@@ -6,7 +6,7 @@ const eqMock = vi.fn();
 const updateMock = vi.fn(() => ({ eq: eqMock }));
 const fromMock = vi.fn(() => ({ update: updateMock }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/supabase/admin', () => ({
   getDb: () => ({
     from: fromMock,
     auth: { admin: { inviteUserByEmail: inviteUserByEmailMock } },

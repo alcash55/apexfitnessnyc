@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import { notifyDiscord } from '@/lib/discord';
 
 export const runtime = 'nodejs';

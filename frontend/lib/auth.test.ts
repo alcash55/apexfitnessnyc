@@ -16,7 +16,7 @@ function makeQuery(table: string) {
   return query;
 }
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/supabase/admin', () => ({
   getDb: () => ({
     from: (table: string) => {
       fromMock(table);

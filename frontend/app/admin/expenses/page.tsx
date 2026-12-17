@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/table';
 import { notFound } from 'next/navigation';
 import { getSessionClaims, isAdminClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import { formatDollars } from '@/lib/plans';
 import ExpenseForm from './expense-form';
 import ExpenseRowActions from './expense-row-actions';
@@ -32,7 +32,7 @@ type Expense = {
 };
 
 /**
- * Admin-only. middleware.ts already rewrites unauthenticated/non-admin
+ * Admin-only. proxy.ts already rewrites unauthenticated/non-admin
  * requests under /admin/* to a genuine 404, but this page renders business
  * expense records, so it also re-verifies admin status against the
  * database (verifyIsAdmin) before reading or rendering any of them, not

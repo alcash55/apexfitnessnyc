@@ -11,7 +11,7 @@ import { ArrowRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { getSessionClaims, verifyClientLink } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import { formatDollars } from '@/lib/plans';
 import { formatDate, formatJsonbEntries } from './format';
 
@@ -59,12 +59,12 @@ const cardStyle: CSSProperties = {
  * Client dashboard — a server component. Everything here is fetched with
  * the service-role client (getDb()), scoped manually to the signed-in
  * client's own id, since every table has RLS-enabled-with-zero-policies by
- * design (see frontend/lib/supabaseAdmin.ts).
+ * design (see frontend/lib/supabase/admin.ts).
  */
 export default async function DashboardPage() {
   const claims = await getSessionClaims();
 
-  // middleware.ts already gates /dashboard to authenticated users, so this
+  // proxy.ts already gates /dashboard to authenticated users, so this
   // is a defensive fallback, not the primary guard.
   if (!claims) {
     return <UnlinkedNotice message="You need to be signed in to view your dashboard." />;

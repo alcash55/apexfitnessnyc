@@ -14,7 +14,7 @@ vi.mock('@/lib/auth', () => ({
   verifyClientLink: (...args: unknown[]) => verifyClientLinkMock(...args),
 }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/supabase/admin', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 

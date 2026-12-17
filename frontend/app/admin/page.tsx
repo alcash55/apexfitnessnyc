@@ -12,7 +12,7 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSessionClaims, isAdminClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 
 export const metadata = pageMetadata({
   title: 'Client Administration | ApexFitnessNYC',
@@ -34,7 +34,7 @@ type ClientRow = {
 };
 
 /**
- * Admin client roster. middleware.ts already rewrites unauthenticated/
+ * Admin client roster. proxy.ts already rewrites unauthenticated/
  * non-admin requests under /admin/* to a genuine 404 based on the JWT
  * claim, but this page renders the full client roster (names, emails,
  * enrollment/plan state), so the claim alone isn't enough: it also

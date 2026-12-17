@@ -38,7 +38,6 @@ export default defineConfig({
         timeout: 120_000,
         env: {
           PLAYWRIGHT_TEST: 'true',
-          STATIC_EXPORT: 'false',
           NEXT_PUBLIC_SUPABASE_URL: '',
           NEXT_PUBLIC_SUPABASE_ANON_KEY: '',
         },

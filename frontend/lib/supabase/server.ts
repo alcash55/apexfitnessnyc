@@ -2,17 +2,12 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
 /**
- * Server Component / Route Handler Supabase client. Reads/writes the auth
- * session cookie via next/headers. Like lib/supabase/browser.ts, this is
- * for Auth endpoints only (getUser, signOut) — real data access stays on
- * lib/supabaseAdmin.ts's service-role client.
+ * Request-scoped Supabase Auth client for Server Components, Route Handlers
+ * and Server Functions. Create one per request: it holds that user's cookies.
  *
- * A Server Component can't actually write cookies (Next.js throws if you
- * try outside a Server Action / Route Handler) — the try/catch below is not
- * error-hiding, it's the documented way to let a session-refresh write
- * silently no-op there, since middleware.ts is what actually persists a
- * refreshed session on every request. See Supabase's own Next.js App
- * Router guidance for this exact pattern.
+ * Route Handlers persist cookie writes, and their responses set no-store
+ * themselves. Server Components cannot write cookies, so token refresh there
+ * relies on proxy.ts having refreshed the session before the render.
  */
 export async function createClient() {
   const cookieStore = await cookies();
@@ -31,7 +26,7 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Called from a Server Component — middleware.ts refreshes the
+            // Called from a Server Component — proxy.ts refreshes the
             // session on the next request instead.
           }
         },

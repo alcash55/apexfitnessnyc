@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE_URL, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/metadata';
 import { Bebas_Neue, Barlow_Condensed, Inter } from 'next/font/google';
-import './globals.css';
+import '../styles/globals.css';
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
 import { getSessionClaims } from '@/lib/auth';

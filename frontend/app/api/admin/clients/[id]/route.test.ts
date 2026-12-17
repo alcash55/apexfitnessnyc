@@ -8,7 +8,7 @@ const selectMock = vi.fn(() => ({ eq: eqMock }));
 const updateMock = vi.fn((_data: unknown) => ({ eq: eqMock }));
 const fromMock = vi.fn(() => ({ select: selectMock, update: updateMock }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/supabase/admin', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 

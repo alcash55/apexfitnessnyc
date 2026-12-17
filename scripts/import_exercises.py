@@ -28,7 +28,7 @@ Usage:
     python3 scripts/import_exercises.py --dry-run /path/to/exercises.json
 
 --dry-run classifies and prints counts without touching Supabase (no
-backend/.env needed).
+frontend/.env needed).
 """
 import collections
 import functools
@@ -87,7 +87,7 @@ def category_for(exercise, movement_pattern):
 
 @functools.cache
 def supabase_env():
-    return load_env(os.path.join(REPO_ROOT, "backend", ".env"))
+    return load_env(os.path.join(REPO_ROOT, "frontend", ".env"))
 
 
 def api_request(method, path, body=None, prefer=None):

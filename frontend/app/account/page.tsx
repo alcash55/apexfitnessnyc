@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { getSessionClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import AccountForm from './account-form';
 
 export const metadata = pageMetadata({
@@ -22,7 +22,7 @@ type ClientProfile = {
 };
 
 /**
- * Server component. middleware.ts already guarantees a session exists for
+ * Server component. proxy.ts already guarantees a session exists for
  * anything under /account, but a logged-in auth identity is not guaranteed
  * to be linked to a clients row yet (e.g. an admin-only account, or a client
  * invited before the linking step ran) — client_id can still be null here,

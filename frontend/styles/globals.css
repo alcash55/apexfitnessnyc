@@ -1,6 +1,6 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
-@import '../styles/apex-theme.css';
+@import './apex-theme.css';
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import 'tw-animate-css';
 

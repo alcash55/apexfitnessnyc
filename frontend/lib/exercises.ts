@@ -1,8 +1,8 @@
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 
 /**
  * Members-only exercise catalog, read from the public.exercise_catalog view
- * (backend/supabase/migrations/20261001000000_add_exercise_movement_patterns.sql).
+ * (supabase/migrations/20261001000000_add_exercise_movement_patterns.sql).
  *
  * SECURITY: server-only (uses the service-role client). Only call this after
  * the visitor's library access has been verified.

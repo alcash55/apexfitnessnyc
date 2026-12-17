@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-// `output: export` (STATIC_EXPORT builds) requires every route to be
-// explicitly static — see the identical note in app/robots.ts.
+// Rendered once at build time so crawlers get a cached file.
 export const dynamic = 'force-static';
 
 // Update this if the canonical domain ever changes. It should match

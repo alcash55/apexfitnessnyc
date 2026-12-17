@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSessionClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * Admin-only client roster (JSON). middleware.ts already hides /admin/* and
+ * Admin-only client roster (JSON). proxy.ts already hides /admin/* and
  * /api/admin/* behind a genuine 404 for non-admins based on the JWT claim,
  * but this route independently re-verifies admin status against the
  * database before touching anything — see lib/auth.ts's verifyIsAdmin().

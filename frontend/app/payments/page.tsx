@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/table';
 import Link from 'next/link';
 import { getSessionClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import { PLANS, formatDollars } from '@/lib/plans';
 import PayButton from './pay-button';
 
@@ -40,7 +40,7 @@ const labelStyle: React.CSSProperties = {
 /**
  * Authenticated client payments page: current program, a "Pay Now" flow
  * against the same plan catalogue as the public /programs page, and this
- * client's payment history. Protected by middleware.ts (any authenticated
+ * client's payment history. Protected by proxy.ts (any authenticated
  * user reaches here), but a signed-in account without a linked client
  * profile (claims.client_id === null) gets a clear message instead of a
  * crash — that's a real, expected state (e.g. an admin-only account).

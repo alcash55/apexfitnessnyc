@@ -1,5 +1,5 @@
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/supabase/admin';
 import { getSupabaseAuthConfig } from '@/lib/supabase/config';
 
 export type SessionClaims = {
@@ -12,7 +12,7 @@ export type SessionClaims = {
 /**
  * Reads and verifies the current session's JWT, returning its claims —
  * including is_admin/client_id, stamped in by the Custom Access Token Hook
- * (backend/supabase/migrations/20260918000000_client_auth.sql). This is the
+ * (supabase/migrations/20260918000000_client_auth.sql). This is the
  * fast path: no database query, the claims come straight off the verified
  * token. getClaims() actually validates the JWT (locally via WebCrypto, or
  * against the auth server for older symmetric-secret projects) rather than

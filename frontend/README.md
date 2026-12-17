@@ -6,12 +6,6 @@ First, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -24,7 +18,7 @@ This project uses `next/font` to load Bebas Neue for display text, Barlow Conden
 
 The reusable Tailwind v4 configuration is in [`styles/apex-theme.css`](styles/apex-theme.css). It defines the existing APEX palette, font families, section spacing, content widths, typography, breakpoints, shadows, and animations. Tailwind v4 uses CSS theme configuration instead of a `tailwind.config.js` file.
 
-[`app/globals.css`](app/globals.css) imports the theme and Tailwind utilities. The PostCSS plugin is configured in `postcss.config.mjs`. The existing reset is retained to preserve form and heading styles.
+[`styles/globals.css`](styles/globals.css) imports the theme and Tailwind utilities. The PostCSS plugin is configured in `postcss.config.mjs`. The existing reset is retained to preserve form and heading styles.
 
 Use the tokens in new components:
 
@@ -43,7 +37,7 @@ import { ArrowRight } from 'lucide-react';
 
 Other utilities include `font-body`, `font-condensed`, `text-muted`, `bg-gold-dim`, `border-border`, `tracking-label`, `shadow-gold`, `max-w-copy`, `pt-nav`, `mobile:*`, and `tablet:*`. The custom breakpoints start at 600px and 900px. `tablet-down:*`, `compact-down:*`, and `mobile-down:*` preserve the previous inclusive max-width boundaries at 900px, 700px, and 600px. Existing CSS variables such as `--gold` and `--cream` reference the same theme tokens, so inline styles stay in sync. The font utilities use the variables supplied by `next/font`, with named font fallbacks for reuse elsewhere.
 
-Component styles use Tailwind classes directly in TSX. There are no CSS modules. Shared base styles and legacy section/button classes remain in `app/globals.css`.
+Component styles use Tailwind classes directly in TSX. There are no CSS modules. Shared base styles and legacy section/button classes remain in `styles/globals.css`.
 
 To reuse the theme in another Tailwind v4 app, import `styles/apex-theme.css` after Tailwind's default theme. Import individual icons from `lucide-react`. Decorative icons use `aria-hidden="true"`; icon-only buttons need an accessible label.
 
@@ -66,7 +60,7 @@ npm run test:e2e:install
 npm run test:e2e
 ```
 
-The tests start a fresh signed-out Webpack dev server on port 3100 with a separate `.next-playwright` build directory. Webpack avoids incomplete Turbopack cache chunks observed on the mounted Windows filesystem. They do not need Supabase credentials or the normal dev server. `npm run test:e2e:ui` opens Playwright's test UI, and `npm run test:e2e:report` opens the latest HTML report.
+The tests start a fresh signed-out Turbopack dev server on port 3100 with a separate `.next-playwright` build directory. They do not need Supabase credentials or the normal dev server. `npm run test:e2e:ui` opens Playwright's test UI, and `npm run test:e2e:report` opens the latest HTML report.
 
 Reference screenshots in `e2e/__screenshots__` are versioned. Review visual differences before running `npm run test:e2e:update`; updating screenshots accepts the new appearance. Use the same Chromium version and operating system when comparing or updating screenshots, because font rendering can differ across platforms. Reports, traces, temporary screenshots, caches, and `.playwright-cli` logs are ignored by Git.
 
@@ -93,7 +87,7 @@ Each `app/**/page.tsx` exports route-specific Next.js metadata using `pageMetada
 
 Interactive homepage and Apex Way content lives in `app/home.tsx` and `app/apexway/apexway.tsx`, leaving the page wrappers as server components that can export metadata. `e2e/metadata.spec.ts` checks public route tags and updates during client navigation.
 
-The dev server uses Webpack. On WSL Windows-mounted workspaces, Next.js polls for source changes every second because filesystem notifications can be missed. This keeps route metadata, styles, and icons current during development.
+`next dev` and `next build` both use Turbopack, the Next 16 default. Keep the repo on the WSL filesystem (`/home/cash/Code`), not a `/mnt/c` Windows mount, where file watching misses changes and Turbopack cache chunks came out incomplete.
 
 To check metadata on an already-running server at localhost:3000 instead of starting the isolated test server, use this command on Windows, macOS, or Linux:
 

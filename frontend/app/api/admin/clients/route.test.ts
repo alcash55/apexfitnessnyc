@@ -4,7 +4,7 @@ const orderMock = vi.fn();
 const selectMock = vi.fn(() => ({ order: orderMock }));
 const fromMock = vi.fn(() => ({ select: selectMock }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/supabase/admin', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 
