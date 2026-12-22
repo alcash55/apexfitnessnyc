@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 type VerifiedEvent = { ok: true; event: Stripe.Event } | { ok: false; response: NextResponse };
 
 /** Stripe expands some references to objects; the webhook only needs the id. */
-function stripeId(value: string | { id: string } | null): string | null {
-  if (value === null) return null;
+function stripeId(value: string | { id: string } | null | undefined): string | null {
+  if (!value) return null;
   return typeof value === 'string' ? value : value.id;
 }
 
