@@ -27,12 +27,12 @@ const LOCKED_MESSAGES: Record<Exclude<LibraryAccess, 'allowed'>, string> = {
  * and disallowed in robots.txt. middleware.ts requires a signed-in session;
  * lib/libraryAccess.ts then requires a current program enrollment.
  */
-export default async function LibraryPage() {
+export default async function LibraryPage(): Promise<React.JSX.Element> {
   let access: LibraryAccess;
   try {
     access = await getLibraryAccess(await getSessionClaims());
-  } catch (err) {
-    console.error('[library] access check failed:', err);
+  } catch (error) {
+    console.error('[library] access check failed:', error);
     return (
       <LockedNotice message="We couldn't check your access just now. Please refresh in a moment." />
     );
@@ -47,10 +47,10 @@ export default async function LibraryPage() {
       getExercises(),
       getPatternDescriptions(),
     ]);
-  } catch (err) {
+  } catch (error) {
     // Most likely the exercise migration/import hasn't been run on this
     // database yet (see scripts/import_exercises.py).
-    console.error('[library] could not load the exercise catalog:', err);
+    console.error('[library] could not load the exercise catalog:', error);
     return <LockedNotice message="The exercise library is being set up. Please check back soon." />;
   }
   if (exercises.length === 0) {

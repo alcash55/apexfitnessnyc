@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
  * but this route independently re-verifies admin status against the
  * database before touching anything — see lib/auth.ts's verifyIsAdmin().
  */
-export async function GET() {
+export async function GET(): Promise<NextResponse> {
   const claims = await getSessionClaims();
 
   if (!claims || !(await verifyIsAdmin(claims.sub))) {
@@ -31,8 +31,8 @@ export async function GET() {
     if (error) throw error;
 
     return NextResponse.json({ clients: data ?? [] });
-  } catch (err) {
-    console.error('[admin/clients] list failed:', err);
+  } catch (error) {
+    console.error('[admin/clients] list failed:', error);
     return NextResponse.json(
       { error: 'Something went wrong on our end. Please try again shortly.' },
       { status: 500 },

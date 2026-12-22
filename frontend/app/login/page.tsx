@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { redirect } from 'next/navigation';
 import { getSessionClaims } from '@/lib/auth';
 import LoginForm from './login-form';
+import { textOrFallback } from '@/lib/textOrFallback';
 
 export const metadata = pageMetadata({
   title: 'Login | ApexFitnessNYC',
@@ -23,12 +24,12 @@ export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
-}) {
+}): Promise<React.JSX.Element> {
   const { next } = await searchParams;
   const claims = await getSessionClaims();
 
   if (claims) {
-    redirect(next || '/dashboard');
+    redirect(textOrFallback(next, '/dashboard'));
   }
 
   return (
@@ -40,7 +41,7 @@ export default async function LoginPage({
           Sign in to view your dashboard, track your progress, and manage your account.
         </p>
 
-        <LoginForm next={next || '/dashboard'} />
+        <LoginForm next={textOrFallback(next, '/dashboard')} />
       </div>
     </div>
   );

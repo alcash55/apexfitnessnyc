@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonValue } from '@/lib/readJsonBody';
 
 const createSessionMock = vi.fn();
 const getSessionClaimsMock = vi.fn();
@@ -29,7 +30,7 @@ vi.mock('@/lib/plans', () => ({
 // Imported after the mocks so the route picks up the mocked modules.
 const { POST } = await import('@/app/api/payments/checkout/route');
 
-function makeRequest(body: unknown) {
+function makeRequest(body: JsonValue) {
   return new NextRequest('http://localhost/api/payments/checkout', {
     method: 'POST',
     body: JSON.stringify(body),

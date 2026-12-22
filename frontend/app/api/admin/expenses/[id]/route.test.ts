@@ -16,7 +16,7 @@ vi.mock('@/lib/auth', () => ({
   verifyIsAdmin: (...args: unknown[]) => verifyIsAdminMock(...args),
 }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 

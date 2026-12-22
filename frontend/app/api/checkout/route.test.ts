@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonValue } from '@/lib/readJsonBody';
 import { getPlan } from '@/lib/plans';
 
 const createSessionMock = vi.fn();
@@ -12,7 +13,7 @@ vi.mock('@/lib/stripe', () => ({
 // Imported after the mock so the route picks up the mocked module.
 const { POST } = await import('@/app/api/checkout/route');
 
-function makeRequest(body: unknown) {
+function makeRequest(body: JsonValue) {
   return new NextRequest('http://localhost/api/checkout', {
     method: 'POST',
     body: JSON.stringify(body),
@@ -43,7 +44,8 @@ describe('POST /api/checkout', () => {
   it('resolves the charge amount server-side from the catalogue, ignoring any client-sent price', async () => {
     createSessionMock.mockResolvedValue({ url: 'https://checkout.stripe.com/session/abc' });
 
-    const plan = getPlan('program-2-month')!;
+    const plan = getPlan('program-2-month');
+    if (!plan) throw new Error('program-2-month is missing from the plan catalogue.');
     // A tampered request that also tries to smuggle in its own amount.
     const res = await POST(makeRequest({ planId: plan.id, amount: 1 }));
     const data = await res.json();

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionClaims } from '@/lib/auth';
 import { getPlan } from '@/lib/plans';
 import { getStripe, getBaseUrl } from '@/lib/stripe';
+import { readJsonBody } from '@/lib/readJsonBody';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export const dynamic = 'force-dynamic';
  * client-supplied price), so the webhook can attribute the payment to the
  * right client in training_payments.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest): Promise<NextResponse> {
   const claims = await getSessionClaims();
 
   if (!claims) {
@@ -32,11 +33,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: Record<string, unknown>;
-
-  try {
-    body = await request.json();
-  } catch {
+  const body = await readJsonBody(request);
+  if (!body) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
@@ -84,8 +82,8 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ url: session.url });
-  } catch (err) {
-    console.error('[payments/checkout] session creation failed:', err);
+  } catch (error) {
+    console.error('[payments/checkout] session creation failed:', error);
     return NextResponse.json(
       { error: 'We could not start checkout. Please try again or contact us.' },
       { status: 500 },

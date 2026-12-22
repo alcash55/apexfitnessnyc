@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { getSessionClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
 import AccountForm from './account-form';
 
 export const metadata = pageMetadata({
@@ -28,7 +28,7 @@ type ClientProfile = {
  * invited before the linking step ran) — client_id can still be null here,
  * so that case is handled with a message rather than assumed away.
  */
-export default async function AccountPage() {
+export default async function AccountPage(): Promise<React.JSX.Element> {
   const claims = await getSessionClaims();
 
   if (!claims || !claims.client_id) {

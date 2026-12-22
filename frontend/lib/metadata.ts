@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { textOrFallback } from '@/lib/textOrFallback';
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://apexfitness.fit';
+export const SITE_URL = textOrFallback(process.env.NEXT_PUBLIC_SITE_URL, 'https://apexfitness.fit');
 export const SITE_NAME = 'ApexFitnessNYC';
 export const HOME_TITLE = 'ApexFitnessNYC | Personal Training for Men 40+ in NYC';
 export const HOME_DESCRIPTION =

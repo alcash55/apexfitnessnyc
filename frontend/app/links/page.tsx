@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   path: '/links',
 });
 
-export default function LinksPage() {
+export default function LinksPage(): React.JSX.Element {
   return (
     <div
       className="section"

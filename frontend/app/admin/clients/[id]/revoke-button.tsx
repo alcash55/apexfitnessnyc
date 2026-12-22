@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { textOrFallback } from '@/lib/textOrFallback';
 
-export default function RevokeButton({ clientId }: { clientId: string }) {
+export default function RevokeButton({ clientId }: { clientId: string }): React.JSX.Element {
   const router = useRouter();
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -32,7 +33,7 @@ export default function RevokeButton({ clientId }: { clientId: string }) {
       }
 
       setStatus('error');
-      setMessage(data.error || 'Something went wrong. Please try again.');
+      setMessage(textOrFallback(data.error, 'Something went wrong. Please try again.'));
     } catch {
       setStatus('error');
       setMessage('We could not reach the server. Check your connection and try again.');

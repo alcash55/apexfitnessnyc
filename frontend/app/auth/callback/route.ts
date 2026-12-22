@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/createServerSupabaseClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,13 +10,13 @@ export const dynamic = 'force-dynamic';
  * the visitor with a code in the URL and no session — required for the
  * admin-invite flow to work at all.
  */
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest): Promise<NextResponse> {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const next = searchParams.get('next') ?? '/account/set-password';
 
   if (code) {
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);

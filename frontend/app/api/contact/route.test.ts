@@ -1,17 +1,18 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonValue } from '@/lib/readJsonBody';
 
 const insertMock = vi.fn();
 const fromMock = vi.fn(() => ({ insert: insertMock }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 
 // Imported after the mock so the route picks up the mocked module.
 const { POST } = await import('@/app/api/contact/route');
 
-function makeRequest(body: unknown) {
+function makeRequest(body: JsonValue) {
   return new NextRequest('http://localhost/api/contact', {
     method: 'POST',
     body: JSON.stringify(body),

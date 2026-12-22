@@ -4,8 +4,23 @@ import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { submitJson } from '@/lib/submitJson';
 
 const CONFIRM_PHRASE = 'PERMANENTLY DELETE';
+
+function PurgeWarning(): React.JSX.Element {
+  return (
+    <>
+      <p>
+        Deletes this client&apos;s record and all history (payments, health metrics, offerings,
+        nutrition plans) and their login. This cannot be undone.
+      </p>
+      <p className="text-muted text-[0.85rem] [&_strong]:text-error">
+        Type <strong>{CONFIRM_PHRASE}</strong> to confirm.
+      </p>
+    </>
+  );
+}
 
 /**
  * The API also hard-gates this (see
@@ -13,7 +28,7 @@ const CONFIRM_PHRASE = 'PERMANENTLY DELETE';
  * about making the destructive action hard to trigger by accident, not
  * the actual security boundary.
  */
-export default function PurgeForm({ clientId }: { clientId: string }) {
+export default function PurgeForm({ clientId }: { clientId: string }): React.JSX.Element {
   const router = useRouter();
   const [confirmText, setConfirmText] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
@@ -25,38 +40,23 @@ export default function PurgeForm({ clientId }: { clientId: string }) {
     setStatus('submitting');
     setMessage('');
 
-    try {
-      const res = await fetch(`/api/admin/clients/${clientId}/purge`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirm: confirmText }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.ok && data.success) {
-        router.push('/admin');
-        router.refresh();
-        return;
-      }
-
-      setStatus('error');
-      setMessage(data.error || 'Something went wrong. Please try again.');
-    } catch {
-      setStatus('error');
-      setMessage('We could not reach the server. Check your connection and try again.');
+    const result = await submitJson(`/api/admin/clients/${clientId}/purge`, {
+      confirm: confirmText,
+    });
+    if (result.ok) {
+      router.push('/admin');
+      router.refresh();
+      return;
     }
+
+    setStatus('error');
+    setMessage(result.message);
   }
 
   return (
     <div className="mt-0 p-8 [border:1px_solid_rgba(248,_113,_113,_0.3)] max-w-[480px] flex flex-col gap-3 [&_h3]:font-condensed [&_h3]:tracking-[0.1em] [&_h3]:uppercase [&_h3]:text-error [&_h3]:text-[1rem] [&_p]:text-muted [&_p]:text-[0.85rem] [&_p]:leading-[1.6]">
       <h3>Permanently Erase</h3>
-      <p>
-        Deletes this client&apos;s record and all history (payments, health metrics, offerings,
-        nutrition plans) and their login. This cannot be undone.
-      </p>
-      <p className="text-muted text-[0.85rem] [&_strong]:text-error">
-        Type <strong>{CONFIRM_PHRASE}</strong> to confirm.
-      </p>
+      <PurgeWarning />
       <Input
         unstyled
         type="text"

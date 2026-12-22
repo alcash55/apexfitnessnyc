@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { updateSession } from '@/lib/supabase/middleware';
+import { updateSession } from '@/lib/supabase/updateSession';
 
 const PROTECTED_PREFIXES = ['/dashboard', '/account', '/payments', '/library'];
 const ADMIN_PREFIX = '/admin';
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { response, claims } = await updateSession(request);
   const path = request.nextUrl.pathname;
 
@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
     // write re-verifies against the database), so a stale claim here can
     // only ever be too permissive for page *rendering*, never for an
     // actual write — see lib/auth.ts's verifyIsAdmin().
-    const isAdmin = (claims as Record<string, unknown>).is_admin === true;
+    const isAdmin = claims.is_admin === true;
 
     if (!isAdmin) {
       // A genuine 404, not a redirect or 403 — indistinguishable from a

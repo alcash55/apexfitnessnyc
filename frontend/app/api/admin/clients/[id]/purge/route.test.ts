@@ -1,12 +1,13 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonValue } from '@/lib/readJsonBody';
 
 const maybeSingleMock = vi.fn();
 const eqMock = vi.fn(() => ({ maybeSingle: maybeSingleMock }));
 const selectMock = vi.fn(() => ({ eq: eqMock }));
 const fromMock = vi.fn(() => ({ select: selectMock }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 
@@ -20,7 +21,7 @@ vi.mock('@/lib/auth', () => ({
 const { getSessionClaims, verifyIsAdmin, purgeClientAccount } = await import('@/lib/auth');
 const { POST } = await import('@/app/api/admin/clients/[id]/purge/route');
 
-function makeRequest(body: unknown) {
+function makeRequest(body: JsonValue) {
   return new NextRequest('http://localhost/api/admin/clients/c1/purge', {
     method: 'POST',
     body: JSON.stringify(body),

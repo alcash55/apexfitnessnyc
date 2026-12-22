@@ -1,5 +1,5 @@
 import { pageMetadata } from '@/lib/metadata';
-import DeleteAccountForm from './delete-form';
+import DeleteAccountForm from './DeleteAccountForm';
 
 export const metadata = pageMetadata({
   title: 'Delete Account | ApexFitnessNYC',
@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   privatePage: true,
 });
 
-export default function DeleteAccountPage() {
+export default function DeleteAccountPage(): React.JSX.Element {
   return (
     <div className="section" style={{ minHeight: 'calc(100vh - 72px)' }}>
       <div className="section-inner">

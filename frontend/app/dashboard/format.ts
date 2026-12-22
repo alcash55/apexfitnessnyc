@@ -7,6 +7,8 @@
  * mocking Supabase or Next's server-component machinery.
  */
 
+import type { JsonValue } from '@/lib/readJsonBody';
+
 export type JsonbEntry = { label: string; value: string };
 
 /**
@@ -15,10 +17,10 @@ export type JsonbEntry = { label: string; value: string };
  * values, and arrays without throwing — health_metrics rows are historical
  * data entered by hand, not schema-validated at write time.
  */
-export function formatJsonbEntries(value: unknown): JsonbEntry[] {
+export function formatJsonbEntries(value: JsonValue | undefined): JsonbEntry[] {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
 
-  return Object.entries(value as Record<string, unknown>).map(([key, v]) => ({
+  return Object.entries(value).map(([key, v]) => ({
     label: humanizeKey(key),
     value: stringifyValue(v),
   }));
@@ -29,7 +31,7 @@ function humanizeKey(key: string): string {
   return spaced.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function stringifyValue(value: unknown): string {
+function stringifyValue(value: JsonValue | undefined): string {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);

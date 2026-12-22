@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
+import { cleanString } from '@/lib/cleanString';
+import { readJsonBody } from '@/lib/readJsonBody';
+import { textOrFallback } from '@/lib/textOrFallback';
 
 export const runtime = 'nodejs';
 // Never cache a write endpoint.
 export const dynamic = 'force-dynamic';
-
-function clean(value: unknown, max: number): string {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, max);
-}
 
 /**
  * Updates the signed-in client's own profile fields. Email is deliberately
@@ -21,7 +19,7 @@ function clean(value: unknown, max: number): string {
  * request, never taken from the request body, so a client can only ever
  * update their own row.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest): Promise<NextResponse> {
   const claims = await getSessionClaims();
 
   if (!claims) {
@@ -35,18 +33,15 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: Record<string, unknown>;
-
-  try {
-    body = await request.json();
-  } catch {
+  const body = await readJsonBody(request);
+  if (!body) {
     return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const firstName = clean(body.firstName, 100);
-  const lastName = clean(body.lastName, 100);
-  const phone = clean(body.phone, 40);
-  const address = clean(body.address, 255);
+  const firstName = cleanString(body.firstName, 100);
+  const lastName = cleanString(body.lastName, 100);
+  const phone = cleanString(body.phone, 40);
+  const address = cleanString(body.address, 255);
 
   const fieldErrors: Record<string, string> = {};
   if (!firstName) fieldErrors.firstName = 'First name is required.';
@@ -65,16 +60,16 @@ export async function POST(request: NextRequest) {
       .update({
         first_name: firstName,
         last_name: lastName,
-        phone: phone || null,
-        address: address || null,
+        phone: textOrFallback(phone, null),
+        address: textOrFallback(address, null),
       })
       .eq('id', claims.client_id);
 
     if (error) throw error;
 
     return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error('[account/update] update failed:', err);
+  } catch (error) {
+    console.error('[account/update] update failed:', error);
     return NextResponse.json(
       {
         success: false,

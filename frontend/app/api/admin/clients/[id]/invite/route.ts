@@ -1,36 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { isAdminCaller } from '@/lib/isAdminCaller';
+import { getDb } from '@/lib/getDb';
 import { getBaseUrl } from '@/lib/stripe';
+import { readJsonBody, type JsonValue } from '@/lib/readJsonBody';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Returns the normalized email, or null when it is missing or malformed. */
+function parseInviteEmail(value: JsonValue | undefined): string | null {
+  if (typeof value !== 'string') return null;
+  const email = value.trim().toLowerCase();
+  return EMAIL_RE.test(email) ? email : null;
+}
+
 /**
  * Admin-only: sends a Supabase Auth invite to the given email and links the
  * resulting auth identity to this client's row (auth_user_id + email are
  * only ever written together here, so they can never drift apart).
  */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const claims = await getSessionClaims();
-
-  if (!claims || !(await verifyIsAdmin(claims.sub))) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<NextResponse> {
+  if (!(await isAdminCaller())) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   const { id } = await params;
 
-  let body: Record<string, unknown>;
-  try {
-    body = await request.json();
-  } catch {
+  const body = await readJsonBody(request);
+  if (!body) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  if (!email || !EMAIL_RE.test(email)) {
+  const email = parseInviteEmail(body.email);
+  if (!email) {
     return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
   }
 
@@ -55,8 +62,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (updateError) throw updateError;
 
     return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error('[admin/clients/invite] failed:', err);
+  } catch (error) {
+    console.error('[admin/clients/invite] failed:', error);
     return NextResponse.json(
       { error: 'Something went wrong on our end. Please try again shortly.' },
       { status: 500 },

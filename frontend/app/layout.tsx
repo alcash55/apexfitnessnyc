@@ -37,7 +37,11 @@ const jsonLd = {
   sameAs: ['https://www.instagram.com/apex.fitnessnyc'],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}): Promise<React.JSX.Element> {
   // Nav can't call getSessionClaims() itself — that's a server-only function
   // (it reads next/headers cookies()) and Nav is a 'use client' component
   // for its drawer/hamburger state. So the layout reads the session once,

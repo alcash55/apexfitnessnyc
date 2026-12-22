@@ -1,12 +1,13 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonValue } from '@/lib/readJsonBody';
 
 const inviteUserByEmailMock = vi.fn();
 const eqMock = vi.fn();
 const updateMock = vi.fn(() => ({ eq: eqMock }));
 const fromMock = vi.fn(() => ({ update: updateMock }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({
     from: fromMock,
     auth: { admin: { inviteUserByEmail: inviteUserByEmailMock } },
@@ -26,7 +27,7 @@ vi.mock('@/lib/stripe', () => ({
 const { getSessionClaims, verifyIsAdmin } = await import('@/lib/auth');
 const { POST } = await import('@/app/api/admin/clients/[id]/invite/route');
 
-function makeRequest(body: unknown) {
+function makeRequest(body: JsonValue) {
   return new NextRequest('http://localhost/api/admin/clients/c1/invite', {
     method: 'POST',
     body: JSON.stringify(body),

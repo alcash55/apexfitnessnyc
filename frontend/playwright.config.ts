@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { textOrFallback } from './lib/textOrFallback';
 
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -14,7 +15,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
   use: {
-    baseURL: externalBaseURL || 'http://127.0.0.1:3100',
+    baseURL: textOrFallback(externalBaseURL, 'http://127.0.0.1:3100'),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     reducedMotion: 'reduce',

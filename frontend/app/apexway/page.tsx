@@ -1,5 +1,5 @@
 import { pageMetadata } from '@/lib/metadata';
-import ApexWayPage from './apexway';
+import ApexWayPage from './ApexWayPage';
 
 export const metadata = pageMetadata({
   title: 'The Apex Way | ApexFitnessNYC',

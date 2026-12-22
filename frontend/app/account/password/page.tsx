@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   privatePage: true,
 });
 
-export default function ChangePasswordPage() {
+export default function ChangePasswordPage(): React.JSX.Element {
   return (
     <div className="section" style={{ minHeight: 'calc(100vh - 72px)' }}>
       <div className="section-inner">
