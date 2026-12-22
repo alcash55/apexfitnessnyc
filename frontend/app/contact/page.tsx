@@ -1,5 +1,5 @@
 import { pageMetadata } from '@/lib/metadata';
-import contactPage from './contact';
+import ContactPage from './ContactPage';
 
 export const metadata = pageMetadata({
   title: 'Contact | ApexFitnessNYC',
@@ -8,4 +8,4 @@ export const metadata = pageMetadata({
   path: '/contact',
 });
 
-export default contactPage;
+export default ContactPage;

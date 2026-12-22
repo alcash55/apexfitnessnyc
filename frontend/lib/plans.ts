@@ -22,11 +22,17 @@ export type Plan = {
   requiresBooking?: boolean;
 };
 
+const PROGRAM_1_MONTH_CENTS = 30000;
+const PROGRAM_2_MONTH_CENTS = 45000;
+const PROGRAM_3_MONTH_CENTS = 60000;
+const COACHING_CENTS = 20000;
+const NUTRITION_PLAN_CENTS = 50000;
+
 export const PLANS: Plan[] = [
   {
     id: 'program-1-month',
     name: '1-Month Program',
-    amount: 30000,
+    amount: PROGRAM_1_MONTH_CENTS,
     desc: 'Full access to the 4-week APEX foundation protocol and nutrition dashboard.',
     features: [
       'Month 1 Training Regiment',
@@ -38,7 +44,7 @@ export const PLANS: Plan[] = [
   {
     id: 'program-2-month',
     name: '2-Month Program',
-    amount: 45000,
+    amount: PROGRAM_2_MONTH_CENTS,
     desc: 'Access to Month 1 (Foundation) and Month 2 (MetCon) programs.',
     features: ['Everything in 1-Month', 'Month 2 MetCon Curriculum', 'Priority Support'],
     highlight: true,
@@ -47,7 +53,7 @@ export const PLANS: Plan[] = [
   {
     id: 'program-3-month',
     name: '3-Month Program',
-    amount: 60000,
+    amount: PROGRAM_3_MONTH_CENTS,
     desc: 'The complete 12-week APEX lifecycle, including Longevity and Peak performance.',
     features: [
       'Everything in 2-Month',
@@ -58,7 +64,7 @@ export const PLANS: Plan[] = [
   {
     id: 'coaching-1-on-1',
     name: '1-on-1 Coaching',
-    amount: 20000,
+    amount: COACHING_CENTS,
     desc: 'Personalized coaching sessions tailored to your individual needs and goals.',
     features: [
       '1 hour one-on-one coaching',
@@ -70,7 +76,7 @@ export const PLANS: Plan[] = [
   {
     id: 'nutrition-custom',
     name: 'Customized Nutrition Plan',
-    amount: 50000,
+    amount: NUTRITION_PLAN_CENTS,
     desc: 'Personalized nutrition plans tailored to your individual needs and goals.',
     features: [
       'Included macros',

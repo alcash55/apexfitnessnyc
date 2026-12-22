@@ -9,10 +9,11 @@ import {
 } from '@/components/ui/table';
 import { notFound } from 'next/navigation';
 import { getSessionClaims, isAdminClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
 import { formatDollars } from '@/lib/plans';
 import ExpenseForm from './expense-form';
 import ExpenseRowActions from './expense-row-actions';
+import { textOrFallback } from '@/lib/textOrFallback';
 
 export const metadata = pageMetadata({
   title: 'Expenses | ApexFitnessNYC',
@@ -38,7 +39,7 @@ type Expense = {
  * a middleware matcher gap. The API routes behind the form/delete actions
  * re-verify against the database (verifyIsAdmin) before actually writing.
  */
-export default async function ExpensesPage() {
+export default async function ExpensesPage(): Promise<React.JSX.Element> {
   const claims = await getSessionClaims();
 
   if (!isAdminClaims(claims)) notFound();
@@ -48,7 +49,7 @@ export default async function ExpensesPage() {
     .select('id,expense_date,amount_cents,category,description')
     .order('expense_date', { ascending: false });
 
-  const expenses = (error ? [] : data) as Expense[] | null;
+  const expenses: Expense[] | null = error ? [] : data;
 
   return (
     <div className="section" style={{ minHeight: 'calc(100vh - 72px)' }}>
@@ -92,8 +93,8 @@ export default async function ExpensesPage() {
                     <TableCell unstyled className="text-cream tabular-nums">
                       ${formatDollars(row.amount_cents)}
                     </TableCell>
-                    <TableCell unstyled>{row.category || '—'}</TableCell>
-                    <TableCell unstyled>{row.description || '—'}</TableCell>
+                    <TableCell unstyled>{textOrFallback(row.category, '—')}</TableCell>
+                    <TableCell unstyled>{textOrFallback(row.description, '—')}</TableCell>
                     <TableCell unstyled>
                       <ExpenseRowActions id={row.id} />
                     </TableCell>

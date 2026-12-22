@@ -12,7 +12,8 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSessionClaims, isAdminClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
+import { relationName, type NameRelation } from '@/lib/relationName';
 
 export const metadata = pageMetadata({
   title: 'Client Administration | ApexFitnessNYC',
@@ -29,8 +30,8 @@ type ClientRow = {
   last_name: string;
   email: string;
   auth_user_id: string | null;
-  offerings: { name: string } | null;
-  nutrition_plans: { name: string } | null;
+  offerings: NameRelation;
+  nutrition_plans: NameRelation;
 };
 
 /**
@@ -43,7 +44,7 @@ export default async function AdminClientsPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>;
-}) {
+}): Promise<React.JSX.Element> {
   const claims = await getSessionClaims();
   if (!isAdminClaims(claims)) notFound();
 
@@ -66,7 +67,7 @@ export default async function AdminClientsPage({
   }
 
   const { data, error } = await clientsQuery.order('last_name', { ascending: true });
-  const clients = (data ?? []) as unknown as ClientRow[];
+  const clients: ClientRow[] = data ?? [];
 
   return (
     <div className="section" style={{ minHeight: 'calc(100vh - 72px)' }}>
@@ -130,8 +131,8 @@ export default async function AdminClientsPage({
                       </Link>
                     </TableCell>
                     <TableCell unstyled>{c.email}</TableCell>
-                    <TableCell unstyled>{c.offerings?.name ?? '—'}</TableCell>
-                    <TableCell unstyled>{c.nutrition_plans?.name ?? '—'}</TableCell>
+                    <TableCell unstyled>{relationName(c.offerings) ?? '—'}</TableCell>
+                    <TableCell unstyled>{relationName(c.nutrition_plans) ?? '—'}</TableCell>
                     <TableCell unstyled>
                       <span
                         className={

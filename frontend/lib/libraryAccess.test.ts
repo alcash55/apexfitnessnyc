@@ -4,7 +4,7 @@ import type { SessionClaims } from '@/lib/auth';
 const clientRowMock = vi.fn();
 const eqMock = vi.fn();
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({
     from: () => ({
       select: () => ({

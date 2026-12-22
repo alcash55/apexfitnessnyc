@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { textOrFallback } from '@/lib/textOrFallback';
 
 type Form = {
   firstName: string;
@@ -11,6 +12,15 @@ type Form = {
 
 export type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
 
+export type UseContactResult = {
+  form: Form;
+  setForm: Dispatch<SetStateAction<Form>>;
+  submit: () => Promise<void>;
+  status: SubmitStatus;
+  message: string;
+  fieldErrors: Record<string, string>;
+};
+
 const EMPTY: Form = {
   firstName: '',
   lastName: '',
@@ -19,7 +29,7 @@ const EMPTY: Form = {
   company: '',
 };
 
-const useContact = () => {
+const useContact = (): UseContactResult => {
   const [form, setForm] = useState<Form>(EMPTY);
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [message, setMessage] = useState<string>('');
@@ -67,7 +77,7 @@ const useContact = () => {
 
       if (data.fieldErrors) setFieldErrors(data.fieldErrors);
       setStatus('error');
-      setMessage(data.error || 'Something went wrong. Please try again.');
+      setMessage(textOrFallback(data.error, 'Something went wrong. Please try again.'));
     } catch {
       setStatus('error');
       setMessage('We could not reach the server. Check your connection and try again.');

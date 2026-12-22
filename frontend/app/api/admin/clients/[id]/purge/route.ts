@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionClaims, verifyIsAdmin, purgeClientAccount } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
+import { readJsonBody } from '@/lib/readJsonBody';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,17 +16,18 @@ const CONFIRM_PHRASE = 'PERMANENTLY DELETE';
  * anywhere near the destructive path, by construction, not just by caller
  * discipline.
  */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<NextResponse> {
   const claims = await getSessionClaims();
 
   if (!claims || !(await verifyIsAdmin(claims.sub))) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
-  let body: Record<string, unknown>;
-  try {
-    body = await request.json();
-  } catch {
+  const body = await readJsonBody(request);
+  if (!body) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
@@ -52,8 +54,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (purgeError) throw new Error(purgeError);
 
     return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error('[admin/clients/purge] failed:', err);
+  } catch (error) {
+    console.error('[admin/clients/purge] failed:', error);
     return NextResponse.json(
       { error: 'Something went wrong on our end. Please try again shortly.' },
       { status: 500 },

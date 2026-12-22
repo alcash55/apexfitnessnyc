@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonValue } from '@/lib/readJsonBody';
 
 const getSessionClaimsMock = vi.fn();
 const verifyIsAdminMock = vi.fn();
 
-// GET chain: getDb().from('expenses').select(...).order(...)
 const orderFn = vi.fn();
 const selectFn = vi.fn(() => ({ order: orderFn }));
 
@@ -20,7 +20,7 @@ vi.mock('@/lib/auth', () => ({
   verifyIsAdmin: (...args: unknown[]) => verifyIsAdminMock(...args),
 }));
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 
@@ -29,7 +29,7 @@ const { GET, POST } = await import('@/app/api/admin/expenses/route');
 
 const ADMIN_CLAIMS = { sub: 'admin-1', is_admin: true, client_id: null };
 
-function makeRequest(body: unknown) {
+function makeRequest(body: JsonValue) {
   return new NextRequest('http://localhost/api/admin/expenses', {
     method: 'POST',
     body: JSON.stringify(body),

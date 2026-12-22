@@ -138,7 +138,7 @@ jobs:
         if: always()
         # `next start` (a real server), not a static export — the pages
         # under test don't call the API routes on render, and both
-        # lib/stripe.ts and lib/supabaseAdmin.ts construct their clients
+        # lib/stripe.ts and lib/getDb.ts construct their clients
         # lazily inside functions, so this boots fine with no Stripe/
         # Supabase secrets configured.
         run: |

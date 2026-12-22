@@ -1,6 +1,6 @@
-import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
-import { getDb } from '@/lib/supabaseAdmin';
-import { getSupabaseAuthConfig } from '@/lib/supabase/config';
+import { createServerSupabaseClient } from '@/lib/supabase/createServerSupabaseClient';
+import { getDb } from '@/lib/getDb';
+import { getSupabaseAuthConfig } from '@/lib/supabase/getSupabaseAuthConfig';
 
 export type SessionClaims = {
   sub: string;
@@ -36,10 +36,10 @@ export async function getSessionClaims(): Promise<SessionClaims | null> {
 
   const claims = data.claims;
   return {
-    sub: claims.sub as string,
-    email: claims.email as string | undefined,
+    sub: claims.sub,
+    email: claims.email,
     is_admin: claims.is_admin === true,
-    client_id: (claims.client_id as string | undefined) ?? null,
+    client_id: claims.client_id ?? null,
   };
 }
 

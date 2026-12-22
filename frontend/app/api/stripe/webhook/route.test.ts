@@ -19,7 +19,7 @@ const fromMock = vi.fn((table: string) => {
   throw new Error(`Unexpected table in test: ${table}`);
 });
 
-vi.mock('@/lib/supabaseAdmin', () => ({
+vi.mock('@/lib/getDb', () => ({
   getDb: () => ({ from: fromMock }),
 }));
 
@@ -34,13 +34,13 @@ function makeRequest(rawBody: string) {
   });
 }
 
-function paidSession(metadata: Record<string, string> = {}) {
+function paidSession(metadata: Record<string, string> = {}, paymentIntent?: string) {
   return {
     type: 'checkout.session.completed',
     data: {
       object: {
         id: 'cs_test_123',
-        payment_intent: 'pi_test_123',
+        payment_intent: paymentIntent,
         payment_status: 'paid',
         amount_total: 45000,
         currency: 'usd',
@@ -62,7 +62,10 @@ describe('POST /api/stripe/webhook — training_payments branch', () => {
   });
 
   it('records the order but does NOT touch training_payments for an anonymous purchase (no client_id)', async () => {
-    const event = paidSession({ plan_id: 'program-2-month', plan_name: '2-Month Program' });
+    const event = paidSession(
+      { plan_id: 'program-2-month', plan_name: '2-Month Program' },
+      'pi_test_123',
+    );
     constructEventMock.mockReturnValue(event);
 
     const res = await POST(makeRequest(JSON.stringify(event)));
@@ -73,11 +76,14 @@ describe('POST /api/stripe/webhook — training_payments branch', () => {
   });
 
   it('additionally inserts a training_payments row when metadata.client_id is present', async () => {
-    const event = paidSession({
-      plan_id: 'program-2-month',
-      plan_name: '2-Month Program',
-      client_id: 'client-123',
-    });
+    const event = paidSession(
+      {
+        plan_id: 'program-2-month',
+        plan_name: '2-Month Program',
+        client_id: 'client-123',
+      },
+      'pi_test_123',
+    );
     constructEventMock.mockReturnValue(event);
 
     const res = await POST(makeRequest(JSON.stringify(event)));
@@ -93,8 +99,18 @@ describe('POST /api/stripe/webhook — training_payments branch', () => {
     expect(insertedRow.payment_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it('records the order with a null payment intent when the session has none', async () => {
+    const event = paidSession({ plan_id: 'program-2-month' });
+    constructEventMock.mockReturnValue(event);
+
+    const res = await POST(makeRequest(JSON.stringify(event)));
+
+    expect(res.status).toBe(200);
+    expect(upsertMock.mock.calls[0][0].stripe_payment_intent).toBeNull();
+  });
+
   it('falls back to a null note when metadata.plan_name is missing', async () => {
-    const event = paidSession({ client_id: 'client-123' });
+    const event = paidSession({ client_id: 'client-123' }, 'pi_test_123');
     constructEventMock.mockReturnValue(event);
 
     await POST(makeRequest(JSON.stringify(event)));
@@ -104,7 +120,7 @@ describe('POST /api/stripe/webhook — training_payments branch', () => {
   });
 
   it('returns 500 and does not swallow an error inserting into training_payments', async () => {
-    const event = paidSession({ client_id: 'client-123', plan_name: 'Plan' });
+    const event = paidSession({ client_id: 'client-123', plan_name: 'Plan' }, 'pi_test_123');
     constructEventMock.mockReturnValue(event);
     insertMock.mockResolvedValue({ error: { message: 'insert failed' } });
 

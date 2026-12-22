@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
  * caller's session is no longer valid after this succeeds — the frontend
  * redirects to `/` on a successful response.
  */
-export async function POST() {
+export async function POST(): Promise<NextResponse> {
   const claims = await getSessionClaims();
 
   if (!claims) {

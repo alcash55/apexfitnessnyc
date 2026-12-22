@@ -1,5 +1,5 @@
 import type { SessionClaims } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
 
 /**
  * Who may open the members-only exercise library (/library).

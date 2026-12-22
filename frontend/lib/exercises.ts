@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
 
 /**
  * Members-only exercise catalog, read from the public.exercise_catalog view
@@ -47,7 +47,7 @@ export async function getExercises(): Promise<Exercise[]> {
       .order('id')
       .range(from, from + PAGE_SIZE - 1);
     if (error) throw error;
-    rows.push(...(data as CatalogRow[]));
+    rows.push(...data);
     if (data.length < PAGE_SIZE) break;
   }
 

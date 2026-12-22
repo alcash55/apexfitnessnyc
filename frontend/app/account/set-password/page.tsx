@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
  * link's code for a valid session, so this reuses the same password form as
  * app/account/password/page.tsx.
  */
-export default function SetPasswordPage() {
+export default function SetPasswordPage(): React.JSX.Element {
   return (
     <div className="section" style={{ minHeight: 'calc(100vh - 72px)' }}>
       <div className="section-inner">

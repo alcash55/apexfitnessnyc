@@ -1,22 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionClaims, verifyIsAdmin } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { isAdminCaller } from '@/lib/isAdminCaller';
+import { getDb } from '@/lib/getDb';
+import { cleanString } from '@/lib/cleanString';
+import { readJsonBody } from '@/lib/readJsonBody';
+import { textOrFallback } from '@/lib/textOrFallback';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function clean(value: unknown, max: number): string {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, max);
+function validateClientFields(fields: {
+  firstName: string;
+  lastName: string;
+  email: string;
+}): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  if (!fields.firstName) fieldErrors.first_name = 'First name is required.';
+  if (!fields.lastName) fieldErrors.last_name = 'Last name is required.';
+  if (!fields.email) fieldErrors.email = 'Email is required.';
+  else if (!EMAIL_RE.test(fields.email)) fieldErrors.email = 'Enter a valid email address.';
+  return fieldErrors;
 }
 
 /** Full client record for the admin detail page. */
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const claims = await getSessionClaims();
-
-  if (!claims || !(await verifyIsAdmin(claims.sub))) {
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<NextResponse> {
+  if (!(await isAdminCaller())) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
@@ -35,8 +47,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     return NextResponse.json({ client: data });
-  } catch (err) {
-    console.error('[admin/clients/[id]] get failed:', err);
+  } catch (error) {
+    console.error('[admin/clients/[id]] get failed:', error);
     return NextResponse.json(
       { error: 'Something went wrong on our end. Please try again shortly.' },
       { status: 500 },
@@ -52,33 +64,28 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
  * not read from the request body at all, so there is nothing a caller could
  * smuggle in to touch them.
  */
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const claims = await getSessionClaims();
-
-  if (!claims || !(await verifyIsAdmin(claims.sub))) {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<NextResponse> {
+  if (!(await isAdminCaller())) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   const { id } = await params;
 
-  let body: Record<string, unknown>;
-  try {
-    body = await request.json();
-  } catch {
+  const body = await readJsonBody(request);
+  if (!body) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const firstName = clean(body.first_name, 100);
-  const lastName = clean(body.last_name, 100);
-  const email = clean(body.email, 255).toLowerCase();
-  const phone = clean(body.phone, 40);
-  const address = clean(body.address, 255);
+  const firstName = cleanString(body.first_name, 100);
+  const lastName = cleanString(body.last_name, 100);
+  const email = cleanString(body.email, 255).toLowerCase();
+  const phone = cleanString(body.phone, 40);
+  const address = cleanString(body.address, 255);
 
-  const fieldErrors: Record<string, string> = {};
-  if (!firstName) fieldErrors.first_name = 'First name is required.';
-  if (!lastName) fieldErrors.last_name = 'Last name is required.';
-  if (!email) fieldErrors.email = 'Email is required.';
-  else if (!EMAIL_RE.test(email)) fieldErrors.email = 'Enter a valid email address.';
+  const fieldErrors = validateClientFields({ firstName, lastName, email });
 
   if (Object.keys(fieldErrors).length > 0) {
     return NextResponse.json(
@@ -94,8 +101,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         first_name: firstName,
         last_name: lastName,
         email,
-        phone: phone || null,
-        address: address || null,
+        phone: textOrFallback(phone, null),
+        address: textOrFallback(address, null),
       })
       .eq('id', id)
       .select('id,first_name,last_name,email,phone,address')
@@ -105,8 +112,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     return NextResponse.json({ client: data });
-  } catch (err) {
-    console.error('[admin/clients/[id]] update failed:', err);
+  } catch (error) {
+    console.error('[admin/clients/[id]] update failed:', error);
     return NextResponse.json(
       { error: 'Something went wrong on our end. Please try again shortly.' },
       { status: 500 },

@@ -2,9 +2,12 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useContact from '@/app/contact/useContact';
 
+const fetchMock = vi.fn();
+
 describe('useContact submit() validation', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
   });
 
   afterEach(() => {
@@ -72,7 +75,7 @@ describe('useContact submit() validation', () => {
   });
 
   it('accepts a valid email and submits when required fields are present', async () => {
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+    fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({ success: true }),
     });
@@ -101,7 +104,7 @@ describe('useContact submit() validation', () => {
   });
 
   it('does not validate or send the honeypot "company" field', async () => {
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+    fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({ success: true }),
     });

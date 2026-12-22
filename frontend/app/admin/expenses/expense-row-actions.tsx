@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { textOrFallback } from '@/lib/textOrFallback';
 
-export default function ExpenseRowActions({ id }: { id: string }) {
+export default function ExpenseRowActions({ id }: { id: string }): React.JSX.Element {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +25,7 @@ export default function ExpenseRowActions({ id }: { id: string }) {
         return;
       }
 
-      setError(data.error || 'Could not delete this expense.');
+      setError(textOrFallback(data.error, 'Could not delete this expense.'));
       setDeleting(false);
     } catch {
       setError('We could not reach the server. Check your connection and try again.');

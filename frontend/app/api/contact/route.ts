@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/supabaseAdmin';
-import { notifyDiscord } from '@/lib/discord';
+import { getDb } from '@/lib/getDb';
+import { notifyDiscord } from '@/lib/notifyDiscord';
+import { cleanString } from '@/lib/cleanString';
+import { readJsonBody } from '@/lib/readJsonBody';
+import { textOrFallback } from '@/lib/textOrFallback';
 
 export const runtime = 'nodejs';
 // Never cache a form submission endpoint.
@@ -8,9 +11,28 @@ export const dynamic = 'force-dynamic';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function clean(value: unknown, max: number): string {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, max);
+function validateLead(lead: {
+  firstName: string;
+  lastName: string;
+  email: string;
+}): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  if (!lead.firstName) fieldErrors.firstName = 'First name is required.';
+  if (!lead.lastName) fieldErrors.lastName = 'Last name is required.';
+  if (!lead.email) fieldErrors.email = 'Email is required.';
+  else if (!EMAIL_RE.test(lead.email)) fieldErrors.email = 'Enter a valid email address.';
+  return fieldErrors;
+}
+
+/** Returns whether the Discord ping went out. A failure is logged, never thrown. */
+async function notifyLeadBestEffort(lead: Parameters<typeof notifyDiscord>[0]): Promise<boolean> {
+  try {
+    await notifyDiscord(lead);
+    return true;
+  } catch (error) {
+    console.error('[contact] Discord notification failed:', error);
+    return false;
+  }
 }
 
 /**
@@ -23,31 +45,24 @@ function clean(value: unknown, max: number): string {
  * GET /all, which returned every lead's name, email and phone with no
  * authentication at all.
  */
-export async function POST(request: NextRequest) {
-  let body: Record<string, unknown>;
-
-  try {
-    body = await request.json();
-  } catch {
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const body = await readJsonBody(request);
+  if (!body) {
     return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
   }
 
   // Honeypot: real users never fill a hidden field. Bots usually do.
   // Return 200 so the bot believes it succeeded and does not retry.
-  if (clean(body.company, 100)) {
+  if (cleanString(body.company, 100)) {
     return NextResponse.json({ success: true });
   }
 
-  const firstName = clean(body.firstName, 100);
-  const lastName = clean(body.lastName, 100);
-  const email = clean(body.email, 255).toLowerCase();
-  const phone = clean(body.phone, 40);
+  const firstName = cleanString(body.firstName, 100);
+  const lastName = cleanString(body.lastName, 100);
+  const email = cleanString(body.email, 255).toLowerCase();
+  const phone = cleanString(body.phone, 40);
 
-  const fieldErrors: Record<string, string> = {};
-  if (!firstName) fieldErrors.firstName = 'First name is required.';
-  if (!lastName) fieldErrors.lastName = 'Last name is required.';
-  if (!email) fieldErrors.email = 'Email is required.';
-  else if (!EMAIL_RE.test(email)) fieldErrors.email = 'Enter a valid email address.';
+  const fieldErrors = validateLead({ firstName, lastName, email });
 
   if (Object.keys(fieldErrors).length > 0) {
     return NextResponse.json(
@@ -57,30 +72,26 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { error } = await getDb()
+    const { error: insertError } = await getDb()
       .from('contacts')
       .insert({
         first_name: firstName,
         last_name: lastName,
-        phone: phone || null,
+        phone: textOrFallback(phone, null),
         email,
       });
 
-    if (error) throw error;
+    if (insertError) throw insertError;
 
     // Best-effort: the lead is already safely in Supabase above, so a
     // notification failure must never fail the request or the user sees an
     // error despite their submission having actually succeeded.
-    try {
-      await notifyDiscord({ firstName, lastName, email, phone });
-    } catch (notifyErr) {
-      console.error('[contact] Discord notification failed:', notifyErr);
-    }
+    await notifyLeadBestEffort({ firstName, lastName, email, phone });
 
     return NextResponse.json({ success: true });
-  } catch (err) {
+  } catch (error) {
     // Log server-side for debugging, but never leak internals to the client.
-    console.error('[contact] insert failed:', err);
+    console.error('[contact] insert failed:', error);
     return NextResponse.json(
       {
         success: false,

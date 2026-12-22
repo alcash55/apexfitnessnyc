@@ -7,8 +7,8 @@ const resetPasswordForEmail = vi.fn();
 const push = vi.fn();
 const refresh = vi.fn();
 
-vi.mock('@/lib/supabase/browser', () => ({
-  createClient: () => ({
+vi.mock('@/lib/supabase/createBrowserSupabaseClient', () => ({
+  createBrowserSupabaseClient: () => ({
     auth: {
       signInWithPassword: (...args: unknown[]) => signInWithPassword(...args),
       resetPasswordForEmail: (...args: unknown[]) => resetPasswordForEmail(...args),

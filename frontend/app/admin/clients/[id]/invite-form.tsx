@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { submitJson } from '@/lib/submitJson';
 
 export default function InviteForm({
   clientId,
@@ -11,7 +12,7 @@ export default function InviteForm({
 }: {
   clientId: string;
   initialEmail: string;
-}) {
+}): React.JSX.Element {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail ?? '');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
@@ -22,26 +23,15 @@ export default function InviteForm({
     setStatus('submitting');
     setMessage('');
 
-    try {
-      const res = await fetch(`/api/admin/clients/${clientId}/invite`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.ok && data.success) {
-        setStatus('idle');
-        router.refresh();
-        return;
-      }
-
-      setStatus('error');
-      setMessage(data.error || 'Something went wrong. Please try again.');
-    } catch {
-      setStatus('error');
-      setMessage('We could not reach the server. Check your connection and try again.');
+    const result = await submitJson(`/api/admin/clients/${clientId}/invite`, { email });
+    if (result.ok) {
+      setStatus('idle');
+      router.refresh();
+      return;
     }
+
+    setStatus('error');
+    setMessage(result.message);
   }
 
   return (

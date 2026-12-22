@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionClaims, verifyIsAdmin, deactivateClientAccount } from '@/lib/auth';
-import { getDb } from '@/lib/supabaseAdmin';
+import { getDb } from '@/lib/getDb';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,10 @@ export const dynamic = 'force-dynamic';
  * is left intact — clients.auth_user_id clears itself via "on delete set
  * null", no manual null-out needed here.
  */
-export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<NextResponse> {
   const claims = await getSessionClaims();
 
   if (!claims || !(await verifyIsAdmin(claims.sub))) {
@@ -40,8 +43,8 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     if (revokeError) throw new Error(revokeError);
 
     return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error('[admin/clients/revoke] failed:', err);
+  } catch (error) {
+    console.error('[admin/clients/revoke] failed:', error);
     return NextResponse.json(
       { error: 'Something went wrong on our end. Please try again shortly.' },
       { status: 500 },

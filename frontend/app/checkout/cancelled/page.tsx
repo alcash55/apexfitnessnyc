@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
   privatePage: true,
 });
 
-export default function CheckoutCancelledPage() {
+export default function CheckoutCancelledPage(): React.JSX.Element {
   return (
     <div className="section" style={{ minHeight: 'calc(100vh - 72px)' }}>
       <div className="section-inner" style={{ maxWidth: 640, textAlign: 'center' }}>

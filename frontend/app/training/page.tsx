@@ -1,5 +1,5 @@
 import { pageMetadata } from '@/lib/metadata';
-import TrainingPage from './training';
+import TrainingPage from './TrainingPage';
 
 export const metadata = pageMetadata({
   title: 'Training | ApexFitnessNYC',
