@@ -88,7 +88,7 @@ jobs:
       - name: Spell check
         id: spellcheck
         if: always()
-        uses: alcash55/ac-composite-actions/markdown-checks/spellcheck@main
+        uses: alcash55/ac-composite-actions/markdown-checks/spellcheck@v1.0.0
         with:
           # No pull_request context on a push-triggered workflow, so DIFF
           # stays empty. EXTENSIONS must be set explicitly or the action's
@@ -155,7 +155,7 @@ jobs:
       - name: accessibility analysis
         id: a11y
         if: always()
-        uses: alcash55/ac-composite-actions/accessibility/axe-check@main
+        uses: alcash55/ac-composite-actions/accessibility/axe-check@v1.0.0
         with:
           BASE_URL: http://localhost:4173
           ROUTES: "/ /about /about-me /training /programs /contact /privacy /terms /checkout/cancelled"
